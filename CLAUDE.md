@@ -36,4 +36,4 @@ These are plain `<script>` tags, not modules. Everything declared at the top of 
 
 ## Testing
 
-After a change, say how to check it, e.g. "start a 1v1, press Q as a T. rex". Vercel updates the live site after the files are uploaded again.
+After a change, say how to check it, e.g. "start a 1v1, press Q as a T. rex". The code lives on GitHub (s0lidr0ck/robot-battle-arena); Vercel updates the live site by itself after each change is pushed to `main`.
