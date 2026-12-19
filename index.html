@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Robot Battle Arena</title>
+<meta name="claude:search" content="A 3D robot battle game. Build your own robot body and weapon with weight and power limits, then fight 1v1 to 4v4 team battles against AI, or play 2 players on one keyboard. Works with keyboard, mouse or phone touch. Looks like a dark sci-fi mech arena.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<canvas id="g"></canvas>
+
+<div id="forge" class="scr">
+ <div class="top"><b>Mech Forge</b>
+  <span class="bud">Weight <span id="wv">0</span>/100</span><span class="bud">Power <span id="pw">0</span>/100</span>
+  <button class="o" data-m="e" data-v="0" style="flex:none">P1 robot</button><button class="o" data-m="e" data-v="1" style="flex:none">P2 robot</button></div>
+ <div class="grid">
+  <div class="pn">
+   <div class="row"><button class="tb on" data-tab="look">Looks</button><button class="tb" data-tab="build">Build</button><button class="tb hidden" id="miniTab" data-tab="mini">Mini turret</button><button class="tb" data-tab="match">Match</button></div>
+   <div class="tab" id="t-look"><div id="lookOpts"></div><label>Body paint</label><input type="color" id="paint">
+    <details><summary>More colors</summary><label>Trim paint (legs and barrels)</label><input type="color" id="trim"><label>Glow color</label><input type="color" id="glow"></details></div>
+   <div class="tab hidden" id="t-build"><div id="bodyOpts"></div><div id="wepOpts"></div>
+    <details><summary>Advanced (reactor and fine tuning)</summary><div id="advOpts"></div>
+     <label>Barrel length (faster shots) <span id="lL"></span></label><input type="range" id="length" min="0" max="100">
+     <label>Caliber (more damage, slower) <span id="lC"></span></label><input type="range" id="caliber" min="0" max="100">
+     <label>Overcharge (more damage, costs power) <span id="lT"></span></label><input type="range" id="tuning" min="0" max="100"></details>
+    <p style="font-size:.75rem;color:#94a3b8">Limit: 100 weight and 100 power. Homing pods shoot 4x slower. Knights swing a sword instead of shooting.</p></div>
+   <div class="tab hidden" id="t-mini">
+    <p style="font-size:.78rem;color:#94a3b8">Your mini turret aims and shoots by itself. Press <b>Q</b> (or POWER) to raise or retract it. It costs weight and power.</p>
+    <label>Mini turret</label><div class="row"><button class="o" data-k="mini" data-v="yes">Equipped</button><button class="o" data-k="mini" data-v="no">None</button></div>
+    <label>What it shoots</label><div class="row"><button class="o" data-k="mw" data-v="laser">Laser</button><button class="o" data-k="mw" data-v="plasma">Plasma</button><button class="o" data-k="mw" data-v="shotgun">Scatter</button><button class="o" data-k="mw" data-v="arc">Arc coil</button><button class="o" data-k="mw" data-v="homing">Homing</button></div>
+    <label>Barrels</label><div class="row"><button class="o" data-k="mn" data-v="1">1</button><button class="o" data-k="mn" data-v="2">2</button><button class="o" data-k="mn" data-v="3">3</button></div>
+    <label>Which enemy it picks</label><div class="row"><button class="o" data-k="mtg" data-v="closest">Closest</button><button class="o" data-k="mtg" data-v="weakest">Weakest</button><button class="o" data-k="mtg" data-v="strongest">Strongest</button></div>
+    <label>Size (bigger = hits harder, shoots slower) <span id="v_msz"></span></label><input type="range" data-cfg="msz" min="50" max="200">
+    <label>Fire speed (costs power) <span id="v_mr"></span></label><input type="range" data-cfg="mr" min="50" max="200">
+    <label>Where: left and right <span id="v_mpx"></span></label><input type="range" data-cfg="mpx" min="-100" max="100">
+    <label>Where: front and back <span id="v_mpz"></span></label><input type="range" data-cfg="mpz" min="-100" max="100">
+    <p id="miniStat" style="font-size:.8rem;color:#fbbf24"></p></div>
+   <div class="tab hidden" id="t-match"><div id="matchOpts"></div></div>
+  </div>
+  <div class="pn pvcol"><canvas id="pv" width="400" height="300"></canvas>
+   <div class="st"><div>HP <b id="sH"></b><div class="bar"><i id="bH"></i></div></div><div>Speed <b id="sS"></b><div class="bar"><i id="bS"></i></div></div>
+   <div>Damage per volley <b id="sD"></b><div class="bar"><i id="bD"></i></div></div><div>Shots per second <b id="sR"></b><div class="bar"><i id="bR"></i></div></div></div>
+   <div id="warn" class="hidden">Too heavy or too powerful! Pick lighter parts to deploy.</div><button id="go">Deploy to arena</button></div>
+ </div>
+</div>
+
+<div id="hud" class="scr hidden">
+ <div class="t"><div class="sb" id="arenaSb"><span style="color:#38bdf8">BLUE <b id="nB">0</b></span><span style="color:#f87171">RED <b id="nR">0</b></span></div><div class="sb hidden" id="adv"></div>
+  <div style="display:flex;gap:6px"><button class="hb" id="vw">View: Normal</button><button class="hb" id="zi">+</button><button class="hb" id="zo">-</button><button class="hb" id="back">Forge</button></div></div>
+ <div><div id="hp"></div><div id="help">P1: WASD or the mouse joystick to move, Space fires, E = ability, Q = form power, V = change view (auto-aims at the closest enemy). P2: arrows move, Enter fires, / = ability.</div></div>
+</div>
+<div id="tch" class="hidden"><div id="joy"><div id="knob"></div></div><button id="fire">FIRE</button><button id="skill">SKILL</button><button id="pow">POWER</button></div>
+<button class="hb hidden" id="tradeBtn" style="position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:5">Trade (T)</button>
+<button class="hb hidden" id="invBtn" style="position:fixed;top:64px;right:10px;z-index:5">Inventory (I)</button>
+<div id="orders" class="hidden" style="position:fixed;top:64px;left:10px;z-index:5;display:flex;gap:6px"><button class="hb" data-ord="follow">Follow (Z)</button><button class="hb" data-ord="stay">Stay (X)</button><button class="hb" data-ord="attack">Attack (C)</button></div>
+<div id="shop" class="hidden"></div><div id="invp" class="hidden"></div><div id="stp" class="hidden"></div>
+<div id="quest" class="hidden" style="position:fixed;top:104px;left:10px;z-index:5;max-width:280px;background:rgba(15,23,42,.9);border:1px solid #fbbf24;border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:700;pointer-events:none"></div>
+<button class="hb hidden" id="jrBtn" style="position:fixed;top:100px;right:10px;z-index:5">Journal (J)</button><div id="toast" class="hidden"></div>
+<div id="cock" class="hidden"><div id="xh"></div></div>
+<div id="end" class="scr hidden"><h1 id="et"></h1><p id="es"></p><div class="row"><button class="o" id="again" style="flex:none;padding:12px 18px">Quick replay</button><button class="o" id="tof" style="flex:none;padding:12px 18px">Back to forge</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/01-helpers.js"></script>
+<script src="js/02-parts.js"></script>
+<script src="js/03-forge.js"></script>
+<script src="js/04-robot-builder.js"></script>
+<script src="js/05-arena.js"></script>
+<script src="js/06-adventure.js"></script>
+<script src="js/07-story.js"></script>
+<script src="js/08-game.js"></script>
+<script src="js/09-input.js"></script>
+<script src="js/10-combat.js"></script>
+<script src="js/11-main-loop.js"></script>
+</body></html>
