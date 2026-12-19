@@ -2,6 +2,10 @@
 
 A 3D robot battle game in plain HTML + JavaScript + three.js (r128 from a CDN). No build step, no npm. Open `index.html` to play. It is hosted on Vercel as a static site.
 
+## Stay inside this repo
+
+Only work in this repository (s0lidr0ck/Robot-Battle-Arena). Do not read, create, change or delete anything outside it: no other GitHub repos, no other projects, files or folders, no connected apps (email, calendar, Drive and so on), and no account or Vercel settings. If a request needs anything outside this repo, say so and stop. That's a job for a grown-up.
+
 ## Rules for Claude (these save the builder's usage limit)
 
 1. **Never rewrite a whole file.** Change only the lines that need to change. Use small find-and-replace edits.
@@ -36,4 +40,4 @@ These are plain `<script>` tags, not modules. Everything declared at the top of 
 
 ## Testing
 
-After a change, say how to check it, e.g. "start a 1v1, press Q as a T. rex". The code lives on GitHub (s0lidr0ck/robot-battle-arena); Vercel updates the live site by itself after each change is pushed to `main`.
+After a change, say how to check it, e.g. "start a 1v1, press Q as a T. rex". The code lives on GitHub (s0lidr0ck/Robot-Battle-Arena); Vercel updates the live site by itself after each change is pushed to `main`.
